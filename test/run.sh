@@ -30,5 +30,8 @@ while [ $t -lt "$secs" ]; do
     [ "$kt" = "$t" ] && wtype -s 2000 -P "$kk" -s "${km:-300}" -p "$kk"
   done
 done
-kill $pid 2>/dev/null; wait $pid 2>/dev/null
+# FS-UAE often ignores SIGTERM: force it after 3 s, or emulators pile up
+kill $pid 2>/dev/null
+for i in 1 2 3; do kill -0 $pid 2>/dev/null || break; sleep 1; done
+kill -9 $pid 2>/dev/null; wait $pid 2>/dev/null
 ls "$out" | wc -l
