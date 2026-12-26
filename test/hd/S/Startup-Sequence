@@ -1,0 +1,4 @@
+Echo "MegaDemo2 WHDLoad test"
+CD DH0:MegaDemo2
+DH0:C/WHDLoad MegaDemo2.slave CoreDump NoReq
+Echo "WHDLoad returned"

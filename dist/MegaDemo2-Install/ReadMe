@@ -1,0 +1,101 @@
+MegaDemo 2 - WHDLoad install 1.0
+================================
+
+Demo:       MegaDemo 2 by Crionics (1990)
+Parts:      menu "loader intro", Noia Demo, Pigs in Space, Madonna end demo
+Installed:  4RCH4N63L-1111, 26.12.2026
+
+Requirements
+------------
+ - WHDLoad 10 or newer (in C: or the path)
+ - 512K chip memory plus at least 512K of other memory (trapdoor slow RAM,
+   as in a standard 1 MB A500, or fast RAM), or 1 MB chip memory; 512K
+   alone is not enough
+ - Kickstart 2.0 or newer (needed by WHDLoad; the demo itself runs without
+   the operating system)
+ - any CPU from 68000 to 68060, OCS, ECS or AGA chipset
+ - the original disk, or an ADF image of it (901120 bytes)
+
+Installing
+----------
+Double-click "Install". You can install either from the original floppy in
+DF0: (needs DIC from the WHDLoad package in the path) or from an ADF file.
+The disk is copied to "disk.1" in the new "MegaDemo2" drawer.
+
+The original disk has no AmigaDOS filesystem (the demo uses its own track
+loader). Workbench shows it as "DF0:????" or NDOS, which is normal.
+
+Using it
+--------
+In the menu, pick a part with the mouse and start it with the left mouse
+button. Each part returns to the menu with the left mouse button, as on the
+original. The last scene of the Noia Demo (the rotating squares) loops
+until you press the button; that is how the original ends too.
+Press F10 at any time to quit to Workbench.
+
+What the slave does
+-------------------
+ - loads the menu and the three parts from disk.1 instead of the original
+   MFM track loader
+ - keeps the keyboard interrupt on, so the quit key works on every CPU
+ - waits a few frames before each load, because the menu expects a slow
+   floppy: with instant loading on a 68000 the menu's last frames were drawn
+   into the freshly loaded Noia Demo and it crashed
+ - fast CPU fixes (the original only works properly on a 68000; on an
+   A1200 with Kickstart 3.1 the original disk does not even start):
+   - the menu's line clipper rewrote the address of a jump just before
+     executing it; 68020 and later CPUs ran the old address and crashed
+   - main loops synchronised to a raster line compared only its low 8 bits,
+     so on fast CPUs they ran twice per frame and the effects sped up. Every
+     main loop now runs exactly once per frame on every CPU (measured in all
+     three parts); on the A500 one menu loop also loses its occasional
+     double frame
+   - Noia Demo: the CPU started blits while the copper was still using the
+     blitter; on fast CPUs this corrupted memory and the cube scene went
+     black
+   - Noia Demo: a copper wait right after the copper's own blits could go
+     through too early, which doubled the rainbow bar in the balls scene
+     and showed the cube scene's picture mirrored (brown "slabs"). A second
+     copper wait in front of it keeps the timing fixed
+   - Pigs in Space: the line drawer built the address of a line's first
+     pixel with garbage in the top byte, which a 68000 ignores; on 68040
+     and 68060 WHDLoad's memory protection stopped the demo, on 68020/030
+     the pixel went astray
+   - the music players set a channel's volume with a byte write that only
+     works on 68000-68030 (silent channels on 68040/68060), and paused
+     between stopping and restarting a channel with delay loops that are
+     far too short on fast CPUs; now timed by the beam
+   - two starfields took each star's position from the beam position; on
+     fast CPUs the stars started in diagonal lines. Fast CPUs now get a
+     value like the 68000 would read
+   - interrupts are held off while WHDLoad loads a part (on a 68030 the
+     menu's interrupt code could lock up during the load)
+   - the caches are switched off, as the parts modify their own code
+ - AGA: the Noia Demo bobs scene set the display fetch start one step
+   later than the OCS needs; harmless on OCS/ECS, but AGA fetched the first
+   bitplane wrongly (blue lines). The OCS picture is pixel-identical
+
+Tested
+------
+FS-UAE with WHDLoad 20.1 and real blitter timing:
+ - all three parts played and returned to the menu, on an A500 (68000,
+   Kickstart 2.04, 1 MB chip + 2 MB fast) and an A1200 (Kickstart 3.1) with a 68020, a cycle exact 68030 at two clock
+   speeds, a 68040 and a 68060; F10 quit to the shell on 68000, 68020 and
+   68060
+ - the menu and the Noia Demo also on an A500 with the AGA chipset, on an
+   A500 with 512K chip + 512K slow and with 1 MB chip only, on an A1200
+   with 2 MB chip only, and on 68040/68060, with and without the PRELOAD
+   tooltype
+ - speed: logged on every CPU, every main loop runs once per frame in all
+   three parts. The Madonna end demo runs exactly the same number of frames
+   on all of them. On the 68000 alone, a few busy scenes now and then
+   take two frames for one picture (up to about 3% of the frames in one
+   Noia Demo scene, 5 times in all of Pigs in Space), as the A500 runs
+   out of time there
+The original disk was compared on an A500 (68000, Kickstart 1.3), including
+the end of the Noia Demo.
+The installer was run on Workbench 3.1 with Installer 43.3, LhA 2.15 and
+WHDLoad 19.1: the archive unpacks with its icons, both the floppy route
+(DIC) and the ADF route produce a disk.1 identical to the original disk, a
+file of the wrong size is refused, installing over an earlier install
+works, and the demo starts from its icon and returns to Workbench with F10.
