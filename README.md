@@ -37,7 +37,8 @@ included here.
    shows the disk as `DF0:????` or *NDOS*, which is normal: the demo uses its own
    track loader and the disk has no AmigaDOS filesystem.
 5. **Run the demo** by opening the new `MegaDemo2` drawer and double-clicking the
-   `MegaDemo2` icon.
+   `MegaDemo2` icon. Press **F10** to quit back to Workbench (see
+   [Quitting the demo](#quitting-the-demo)).
 
 Already have the disk as an ADF image (901120 bytes, not DMS)? Pick *ADF disk image
 file* in step 4 instead and select the file. A file of any other size is refused.
@@ -59,7 +60,11 @@ Each part returns to the menu with the left mouse button, as on the original. Th
 last scene of the Noia Demo (the rotating squares) loops until you press the
 button; the original ends the same way.
 
-Press **F10** at any time to quit back to Workbench.
+## Quitting the demo
+
+Press **F10** to quit the demo and return to Workbench. The slave keeps the
+keyboard interrupt on in the menu and in every part, so the key is always read
+(tested from the menu on the 68000, 68020 and 68060).
 
 ## What the slave changes
 
